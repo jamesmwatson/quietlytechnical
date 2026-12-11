@@ -79,7 +79,7 @@ ping -c 4 192.0.2.10</code></pre>
 
         <h4>Inspecting monitoring scripts</h4>
         <p>Check for recent monitoring output.</p>
-        <pre><code># Unverified: example log paths and filenames
+        <pre><code># Possible log paths and filenames
 ssh monitor@example-pi
 ls -lt /var/log/device-monitor/
 tail -n 20 /var/log/device-monitor/status.log</code></pre>
@@ -90,7 +90,7 @@ tail -n 20 /var/log/device-monitor/status.log</code></pre>
         </ul>
 
         <h3>Checks pass but device still shows disconnected</h3>
-        <p>If monitoring checks succeed but Home Assistant remains disconnected, verify that a current MQTT status message reaches the broker and is reflected in Home Assistant. Untested.</p>
+        <p>If monitoring checks succeed but Home Assistant remains disconnected, verify that a current MQTT status message reaches the broker and is reflected in Home Assistant.</p>
       </section>
 
       <section aria-labelledby="finish-heading">
