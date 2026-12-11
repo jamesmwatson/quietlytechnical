@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263441">
+  <title>Device shown as offline | Quietly Technical</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/assets/site.webmanifest">
+  <style>
+    .runbook pre {
+      margin: 1rem 0;
+      padding: 1rem;
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+    }
+    .runbook code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .runbook li + li {
+      margin-top: 0.45rem;
+    }
+    .runbook h3, .runbook h4 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .runbook h4 {
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow"><a href="/">quietlytechnical.com</a></p>
+        <h1>Device shown as offline</h1>
+        <p class="tagline">James Watson</p>
+      </div>
+    </header>
+
+    <article class="runbook project-list">
+      <section class="intro" aria-labelledby="intro-heading">
+        <h2 id="intro-heading" class="visually-hidden">Introduction</h2>
+        <p>A device (television box) on a remote network is now being shown as offline. The device is monitored by a headless Raspberry Pi, which reports its status to Home Assistant via MQTT over Tailscale. The Pi can be administered remotely using SSH.</p>
+      </section>
+
+      <section aria-labelledby="observations-heading">
+        <h2 id="observations-heading">Observations</h2>
+        <ul>
+          <li>Home Assistant has previously successfully received status messages regarding this device from the Raspberry Pi via MQTT over Tailscale.</li>
+          <li>Device currently shows as 'disconnected'. This indicates that the device has failed to respond to a ping request.</li>
+          <li>Record the current reported state, the time of the last state transition and whether other devices have reported successfully since then.</li>
+        </ul>
+
+        <h3>Other devices are reporting normally</h3>
+        <p>If other devices have recently reported successfully, the shared monitoring and reporting path is likely functioning. Check whether the Raspberry Pi can ping the television box directly.</p>
+        <pre><code>ssh monitor@example-pi
+ping -c 4 192.0.2.10</code></pre>
+        <ul>
+          <li><strong>Expected:</strong> A response indicates the device is reachable over the LAN using that test. Inspect the monitoring scripts and reporting path to establish where the message fails.</li>
+          <li><strong>If unsuccessful:</strong> Check the television box's power and network connection through an independent method, if available. A failed ping alone doesn't establish hardware failure.</li>
+        </ul>
+
+        <h3>Other devices are also reporting offline or there are no other devices</h3>
+        <p>Investigate the Pi itself, its scripts and its reporting path. First, check the Tailscale admin console.</p>
+        <ul>
+          <li><strong>Expected:</strong> 'Last seen' column shows connected next to Raspberry Pi. Attempt SSH and inspect the monitoring scripts' status and logs.</li>
+          <li><strong>If unsuccessful:</strong> 'Last seen' column shows date last seen. Compare this with last report time observed initially. If similar, check the Pi's power and network connection through an independent method, if available.</li>
+        </ul>
+
+        <h4>Inspecting monitoring scripts</h4>
+        <p>Check for recent monitoring output.</p>
+        <pre><code># Unverified: example log paths and filenames
+ssh monitor@example-pi
+ls -lt /var/log/device-monitor/
+tail -n 20 /var/log/device-monitor/status.log</code></pre>
+        <ul>
+          <li><strong>Expected:</strong> Recent log entries show that the monitoring script has been producing output. Check whether the recorded ping result matches the device's actual response.</li>
+          <li><strong>If unsuccessful:</strong> No recent output was found. Record the last entry and escalate for investigation of the monitoring process or logging mechanism.</li>
+          <li>If SSH fails, check local connectivity and VPN use.</li>
+        </ul>
+
+        <h3>Checks pass but device still shows disconnected</h3>
+        <p>If monitoring checks succeed but Home Assistant remains disconnected, verify that a current MQTT status message reaches the broker and is reflected in Home Assistant. Untested.</p>
+      </section>
+
+      <section aria-labelledby="finish-heading">
+        <h2 id="finish-heading">Finish conditions:</h2>
+        <ul>
+          <li>Television box responds to the monitoring check and Home Assistant subsequently receives a fresh status report, record the outcome and close the investigation.</li>
+          <li>No recent script output from Raspberry Pi. Stop and escalate.</li>
+          <li>Remote checks cannot distinguish device failure from monitoring or connectivity failure, record the results and request independent on-site check.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="reference-heading">
+        <h2 id="reference-heading">Reference footnote - pathway to reporting online</h2>
+        <ol>
+          <li>Raspberry Pi is powered</li>
+          <li>Raspberry Pi has booted correctly</li>
+          <li>Pi ping script is running and configured correctly</li>
+          <li>Remote LAN is functioning and configured correctly</li>
+          <li>Television box is powered, connected to LAN, responding to ping</li>
+          <li>Pi reporting script is running and configured correctly</li>
+          <li>Remote internet connection is functioning and configured correctly</li>
+          <li>Tailscale service is functioning and configured correctly</li>
+          <li>Local MQTT broker is listening</li>
+        </ol>
+      </section>
+    </article>
+
+    <footer>
+      <p>© <span id="year">2026</span> James Watson</p>
+    </footer>
+  </main>
+</body>
+</html>

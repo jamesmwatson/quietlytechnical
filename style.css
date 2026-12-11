@@ -172,10 +172,11 @@ h3 {
   margin-bottom: 0.75rem;
 }
 
-.project-link {
-  margin-bottom: 0;
+.project p.project-link {
+  margin-bottom: 0.35rem;
   font-size: 0.95rem;
 }
+
 
 .project-link a {
   font-weight: 600;
